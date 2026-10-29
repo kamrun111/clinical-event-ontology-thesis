@@ -7,12 +7,13 @@ __pycache__/
 # Restricted MIMIC-IV data
 data/raw/
 data/processed/
+data/restricted/
+results/restricted/
 
 # Local databases
 database/
 *.duckdb
 *.duckdb.wal
 
-# Generated RDF graphs and results
+# Generated RDF graphs
 rdf_graphs/*.ttl
-results/*.csv

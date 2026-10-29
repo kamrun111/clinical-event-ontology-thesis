@@ -1,0 +1,18 @@
+﻿# Python environment and cache
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Restricted MIMIC-IV data
+data/raw/
+data/processed/
+
+# Local databases
+database/
+*.duckdb
+*.duckdb.wal
+
+# Generated RDF graphs and results
+rdf_graphs/*.ttl
+results/*.csv

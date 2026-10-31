@@ -17,3 +17,7 @@ database/
 
 # Generated RDF graphs
 rdf_graphs/*.ttl
+.pytest_cache/
+*.log
+.env
+Thumbs.db

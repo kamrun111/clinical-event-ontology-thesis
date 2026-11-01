@@ -1,130 +1,160 @@
 # Step 1: look at the MIMIC-IV demo data.
+#
 # Run from the project folder:   python etl\inspect_demo.py
-# Input : the 5 demo files in data/raw/demo
-# Output: database/demo.duckdb  and  docs/inspection_report.md
+#
+# What it does:
+#   1. loads the 5 demo files into a DuckDB database (database/demo.duckdb)
+#   2. asks the database simple questions about the data
+#   3. writes all answers into docs/inspection_report.md
 
 import hashlib
 import os
 import duckdb
 
-DATA_FOLDER = "data/raw/demo"
-TABLES = ["admissions", "icustays", "labevents", "emar", "d_labitems"]
-
+# Make sure the folders for the results exist
 os.makedirs("database", exist_ok=True)
 os.makedirs("docs", exist_ok=True)
 
+# Open (or create) the database
 con = duckdb.connect("database/demo.duckdb")
-report = ["# Inspection report (MIMIC-IV demo)", ""]
+
+# The report is a list of text lines. We add to it step by step.
+report = []
 
 
-# ---------------------------------------------------------------
-# 1. Load every file into the database and write its checksum
-# ---------------------------------------------------------------
-report.append("## Files and checksums")
-report.append("")
-
-for table in TABLES:
-    # find the file: compressed (.csv.gz) or plain (.csv)
-    path = f"{DATA_FOLDER}/{table}.csv.gz"
-    if not os.path.exists(path):
-        path = f"{DATA_FOLDER}/{table}.csv"
-
-    # copy the file into the database
-    con.execute(f"DROP TABLE IF EXISTS {table}")
-    con.execute(f"CREATE TABLE {table} AS SELECT * FROM read_csv_auto('{path}', sample_size=-1)")
-
-    # checksum = fingerprint of the file (proves which data we used)
-    checksum = hashlib.sha256(open(path, "rb").read()).hexdigest()
-    report.append(f"- {table}: {path}  SHA-256 {checksum}")
-
-report.append("")
-
-
-# ---------------------------------------------------------------
-# 2. For every table: how many rows, which columns, how much is empty
-# ---------------------------------------------------------------
-columns = {}   # remember the column names of each table for later
-
-for table in TABLES:
-    rows = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
-    report.append(f"## {table} ({rows} rows)")
+def add_title(text):
     report.append("")
-
-    columns[table] = []
-    for name, col_type, *_ in con.execute(f"DESCRIBE {table}").fetchall():
-        columns[table].append(name)
-        empty = con.execute(f'SELECT COUNT(*) FROM {table} WHERE "{name}" IS NULL').fetchone()[0]
-        report.append(f"- {name} ({col_type}): {empty} empty = {100 * empty / rows:.1f}%")
-
-        # for date columns also show the first and last date
-        if "TIMESTAMP" in col_type:
-            first, last = con.execute(f'SELECT MIN("{name}"), MAX("{name}") FROM {table}').fetchone()
-            report.append(f"    dates from {first} to {last}")
+    report.append(text)
     report.append("")
 
 
-# ---------------------------------------------------------------
-# 3. emar: which status values exist? (given, delayed, not given ...)
-# ---------------------------------------------------------------
-report.append("## emar status values")
-report.append("")
+def add_table(sql):
+    """Run a SQL question and add the answer as a small table to the report."""
+    answer = con.execute(sql).fetchdf()
+    report.append(answer.to_string(index=False))
 
-if "event_txt" in columns["emar"]:
-    for value, count in con.execute(
-        "SELECT event_txt, COUNT(*) FROM emar GROUP BY event_txt ORDER BY 2 DESC"
-    ).fetchall():
-        report.append(f"- {value}: {count}")
+
+def checksum(path):
+    """Fingerprint of a file. Same file = same fingerprint."""
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+report.append("# Inspection report (MIMIC-IV demo)")
+
+
+# =====================================================================
+# 1. LOAD THE FIVE FILES INTO THE DATABASE
+# =====================================================================
+con.execute("DROP TABLE IF EXISTS admissions")
+con.execute("DROP TABLE IF EXISTS icustays")
+con.execute("DROP TABLE IF EXISTS labevents")
+con.execute("DROP TABLE IF EXISTS emar")
+con.execute("DROP TABLE IF EXISTS d_labitems")
+
+con.execute("CREATE TABLE admissions AS SELECT * FROM read_csv_auto('data/raw/demo/admissions.csv.gz', sample_size=-1)")
+con.execute("CREATE TABLE icustays   AS SELECT * FROM read_csv_auto('data/raw/demo/icustays.csv.gz', sample_size=-1)")
+con.execute("CREATE TABLE labevents  AS SELECT * FROM read_csv_auto('data/raw/demo/labevents.csv.gz', sample_size=-1)")
+con.execute("CREATE TABLE emar       AS SELECT * FROM read_csv_auto('data/raw/demo/emar.csv.gz', sample_size=-1)")
+con.execute("CREATE TABLE d_labitems AS SELECT * FROM read_csv_auto('data/raw/demo/d_labitems.csv.gz', sample_size=-1)")
+
+add_title("## Files and checksums (fingerprints of the files)")
+report.append("admissions.csv.gz  " + checksum("data/raw/demo/admissions.csv.gz"))
+report.append("icustays.csv.gz    " + checksum("data/raw/demo/icustays.csv.gz"))
+report.append("labevents.csv.gz   " + checksum("data/raw/demo/labevents.csv.gz"))
+report.append("emar.csv.gz        " + checksum("data/raw/demo/emar.csv.gz"))
+report.append("d_labitems.csv.gz  " + checksum("data/raw/demo/d_labitems.csv.gz"))
+
+
+# =====================================================================
+# 2. HOW MANY ROWS DOES EACH TABLE HAVE?
+# =====================================================================
+add_title("## Number of rows")
+add_table("""
+    SELECT 'admissions' AS table_name, COUNT(*) AS rows FROM admissions
+    UNION ALL SELECT 'icustays',   COUNT(*) FROM icustays
+    UNION ALL SELECT 'labevents',  COUNT(*) FROM labevents
+    UNION ALL SELECT 'emar',       COUNT(*) FROM emar
+    UNION ALL SELECT 'd_labitems', COUNT(*) FROM d_labitems
+""")
+
+
+# =====================================================================
+# 3. COLUMNS OF EACH TABLE
+#    SUMMARIZE shows for every column: its type, smallest value,
+#    largest value (for dates: first and last date) and the percent of
+#    empty cells.
+# =====================================================================
+add_title("## admissions: columns, first/last value, % empty")
+add_table("SELECT column_name, column_type, min, max, null_percentage FROM (SUMMARIZE admissions)")
+
+add_title("## icustays: columns, first/last value, % empty")
+add_table("SELECT column_name, column_type, min, max, null_percentage FROM (SUMMARIZE icustays)")
+
+add_title("## labevents: columns, first/last value, % empty")
+add_table("SELECT column_name, column_type, min, max, null_percentage FROM (SUMMARIZE labevents)")
+
+add_title("## emar: columns, first/last value, % empty")
+add_table("SELECT column_name, column_type, min, max, null_percentage FROM (SUMMARIZE emar)")
+
+add_title("## d_labitems: columns, first/last value, % empty")
+add_table("SELECT column_name, column_type, min, max, null_percentage FROM (SUMMARIZE d_labitems)")
+
+
+# =====================================================================
+# 4. EMAR: WHICH STATUS VALUES EXIST?
+#    (Administered, Not Given, Delayed ... and how often)
+# =====================================================================
+add_title("## emar status values (column event_txt)")
+add_table("""
+    SELECT event_txt, COUNT(*) AS how_often
+    FROM emar
+    GROUP BY event_txt
+    ORDER BY how_often DESC
+""")
+
+
+# =====================================================================
+# 5. LAB EVENTS THAT BELONG TO NO ADMISSION (hadm_id is empty)
+# =====================================================================
+add_title("## Lab events without an admission")
+add_table("""
+    SELECT COUNT(*) AS all_lab_events,
+           COUNT(*) FILTER (WHERE hadm_id IS NULL) AS without_hadm_id
+    FROM labevents
+""")
+
+
+# =====================================================================
+# 6. LOINC CODES: DOES d_labitems HAVE A LOINC COLUMN?
+# =====================================================================
+add_title("## LOINC codes")
+columns_of_d_labitems = con.execute("DESCRIBE d_labitems").fetchdf()["column_name"].tolist()
+report.append("Columns of d_labitems: " + ", ".join(columns_of_d_labitems))
+
+has_loinc = False
+for name in columns_of_d_labitems:
+    if "loinc" in name.lower():
+        has_loinc = True
+
+if has_loinc:
+    report.append("RESULT: d_labitems HAS a LOINC column.")
 else:
-    report.append("No column event_txt. Columns are: " + ", ".join(columns["emar"]))
-report.append("")
+    report.append("RESULT: d_labitems has NO LOINC column.")
 
 
-# ---------------------------------------------------------------
-# 4. labevents: how many cannot be linked to an admission?
-# ---------------------------------------------------------------
-report.append("## Lab events without an admission")
-report.append("")
-
-total, without = con.execute(
-    "SELECT COUNT(*), COUNT(*) FILTER (WHERE hadm_id IS NULL) FROM labevents"
-).fetchone()
-report.append(f"- {without} of {total} lab events have no hadm_id ({100 * without / total:.1f}%)")
-report.append("")
+# =====================================================================
+# 7. ICU STAYS: HOW MANY ADMISSIONS HAVE ONE?
+# =====================================================================
+add_title("## ICU stays")
+add_table("""
+    SELECT (SELECT COUNT(DISTINCT hadm_id) FROM admissions) AS admissions,
+           (SELECT COUNT(DISTINCT hadm_id) FROM icustays)   AS admissions_with_icu_stay
+""")
 
 
-# ---------------------------------------------------------------
-# 5. LOINC: does d_labitems contain LOINC codes?
-# ---------------------------------------------------------------
-report.append("## LOINC codes")
-report.append("")
-
-loinc_columns = [c for c in columns["d_labitems"] if "loinc" in c.lower()]
-if loinc_columns:
-    col = loinc_columns[0]
-    items, with_code = con.execute(f'SELECT COUNT(*), COUNT("{col}") FROM d_labitems').fetchone()
-    report.append(f"- column {col} exists: {with_code} of {items} lab items have a code")
-else:
-    report.append("- NO LOINC column. Columns are: " + ", ".join(columns["d_labitems"]))
-report.append("")
-
-
-# ---------------------------------------------------------------
-# 6. ICU: how many admissions have an ICU stay?
-# ---------------------------------------------------------------
-report.append("## ICU stays")
-report.append("")
-
-adm, adm_icu = con.execute(
-    "SELECT (SELECT COUNT(DISTINCT hadm_id) FROM admissions),"
-    "       (SELECT COUNT(DISTINCT hadm_id) FROM icustays)"
-).fetchone()
-report.append(f"- {adm} admissions, {adm_icu} of them have an ICU stay")
-report.append("")
-
-
-# ---------------------------------------------------------------
-# Save the report
-# ---------------------------------------------------------------
+# =====================================================================
+# SAVE THE REPORT
+# =====================================================================
 open("docs/inspection_report.md", "w", encoding="utf-8").write("\n".join(report))
 con.close()
 print("Done. See docs/inspection_report.md")

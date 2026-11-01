@@ -1,0 +1,44 @@
+status_text,status_group
+Administered,administered
+Administered Bolus from IV Drip,administered
+Partial Administered,administered
+Administered in Other Location,administered
+Applied,administered
+Applied in Other Location,administered
+Removed Existing / Applied New,administered
+Delayed,delayed
+Delayed Administered,delayed
+Delayed Confirmed,delayed
+Delayed Started,delayed
+Delayed Flushed,delayed
+Delayed Assessed,delayed
+Delayed Stopped,delayed
+Not Given,not_given
+Not Given per Sliding Scale,not_given
+Hold Dose,not_given
+Not Applied,not_given
+Not Started,not_given
+Flushed,other
+Flushed in Other Location,other
+Not Flushed,other
+Confirmed,other
+Confirmed in Other Location,other
+Not Confirmed,other
+Assessed,other
+Not Assessed,other
+Started,other
+Started in Other Location,other
+Restarted,other
+Stopped,other
+Stopped As Directed,other
+Stopped - Unscheduled,other
+Stopped - Unscheduled in Other Location,other
+Stopped in Other Location,other
+Not Stopped,other
+Removed,other
+Not Removed,other
+Infusion Reconciliation,other
+Infusion Reconciliation Not Done,other
+Rate Change,other
+Read,other
+in Other Location,other

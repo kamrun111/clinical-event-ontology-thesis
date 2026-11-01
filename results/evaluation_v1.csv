@@ -1,0 +1,10 @@
+question,level,status,representability,query_correctness,data_availability,data_note,evidence
+CQ1,L1,answered,yes,correct,yes,,cq_comparison_v1.csv: match; raw_check_v1.csv: match
+CQ2,L1,answered,yes,correct,yes,Only 128 of 275 admissions have an ICU stay; the others correctly give no row.,cq_comparison_v1.csv: match; raw_check_v1.csv: match
+CQ3,L2,answered,yes,correct,"yes, with gaps",26.4% of lab events have no hadm_id and cannot be counted for any admission.,cq_comparison_v1.csv: match; raw_check_v1.csv: match
+CQ4,L2,answered,yes,correct,"yes, with gaps",2.8% of medication records have no hadm_id and cannot be counted for any admission.,cq_comparison_v1.csv: match; raw_check_v1.csv: match
+CQ5,L2,answered,yes,correct,"yes, with gaps",11.6% of lab events have no number; they are counted but not averaged.,cq_comparison_v1.csv: match; raw_check_v1.csv: match
+CQ6,L3,answered,yes,correct,yes,Lab events are linked to ICU stays only through admission and time window.,cq_comparison_v1.csv: match; raw_check_v1.csv: match
+CQ7,L3,answered,yes,correct,yes,Status groups come from the manual mapping of event_txt.,cq_comparison_v1.csv: match; raw_check_v1.csv: match
+CQ8,L3,not answered,no,not tested (no query),"yes, with gaps","Ontology v1 has no property for the reference limits. 17.4% of lab events have no limits and are excluded. SQL gives 39,091 events outside the range.",cq_comparison_v1.csv: no query; raw_check_v1.csv: SQL equals raw
+CQ9,L3,not answered,no,not tested (no query),yes,Ontology v1 has no property for death in hospital. SQL gives 15 admissions.,cq_comparison_v1.csv: no query; raw_check_v1.csv: SQL equals raw

@@ -1,0 +1,28 @@
+# CQ6: How many lab events happened during each ICU stay?
+# A lab event counts if it belongs to the same admission and its time lies
+# between the start and the end of the stay (both ends included).
+# Stays without lab events are listed with 0.
+# Output: stay_id, lab_events
+
+PREFIX ex:   <http://example.org/mimic/ontology#>
+PREFIX time: <http://www.w3.org/2006/time#>
+
+SELECT ?stay_id (COUNT(?event) AS ?lab_events)
+WHERE {
+  ?admission ex:hasICUStay ?stay .
+  ?stay      time:hasTime ?interval .
+  ?interval  time:hasBeginning ?begin .
+  ?interval  time:hasEnd ?end .
+  ?begin     time:inXSDDateTime ?start_time .
+  ?end       time:inXSDDateTime ?end_time .
+
+  OPTIONAL {
+    ?admission ex:hasEvent ?event .
+    ?event a ex:LabEvent .
+    ?event ex:hasTime ?event_time .
+    FILTER (?event_time >= ?start_time && ?event_time <= ?end_time)
+  }
+
+  BIND(STRAFTER(STR(?stay), "/icustay/") AS ?stay_id)
+}
+GROUP BY ?stay_id

@@ -1,0 +1,34 @@
+# CQ7: For each admission with an ICU stay, how many medication records
+# with status "administered" were made before the first ICU stay began?
+# "Before" is strict (earlier than the start). Zero counts are listed.
+# Output: hadm_id, administered_before_icu
+
+PREFIX ex:   <http://example.org/mimic/ontology#>
+PREFIX time: <http://www.w3.org/2006/time#>
+
+SELECT ?hadm_id (COUNT(?event) AS ?administered_before_icu)
+WHERE {
+  # step 1: the start of the first ICU stay of each admission
+  {
+    SELECT ?admission (MIN(?stay_start) AS ?first_start)
+    WHERE {
+      ?admission ex:hasICUStay ?stay .
+      ?stay      time:hasTime ?interval .
+      ?interval  time:hasBeginning ?begin .
+      ?begin     time:inXSDDateTime ?stay_start .
+    }
+    GROUP BY ?admission
+  }
+
+  # step 2: the administered records before that start
+  OPTIONAL {
+    ?admission ex:hasEvent ?event .
+    ?event a ex:MedicationEvent .
+    ?event ex:hasStatus "administered" .
+    ?event ex:hasTime ?event_time .
+    FILTER (?event_time < ?first_start)
+  }
+
+  BIND(STRAFTER(STR(?admission), "/admission/") AS ?hadm_id)
+}
+GROUP BY ?hadm_id

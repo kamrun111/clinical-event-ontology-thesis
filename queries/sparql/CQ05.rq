@@ -1,0 +1,19 @@
+# CQ5: For each lab test type, how many lab events exist and what is the
+# average numeric result?
+# The test type is identified by its label. The count includes events
+# without a number. The average uses only events with a number.
+# A test type without any number gets no average (the column stays empty).
+# Output: label, lab_events, average_value
+
+PREFIX ex:   <http://example.org/mimic/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?label (COUNT(?event) AS ?lab_events)
+       (IF(COUNT(?value) > 0, AVG(?value), ?nothing) AS ?average_value)
+WHERE {
+  ?event a ex:LabEvent .
+  ?event ex:hasType ?type .
+  ?type  rdfs:label ?label .
+  OPTIONAL { ?event ex:hasValue ?value . }
+}
+GROUP BY ?label

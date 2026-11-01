@@ -1,0 +1,18 @@
+# CQ2: For each admission, list its ICU stays with start and end time.
+# Output: hadm_id, stay_id, intime, outtime
+
+PREFIX ex:   <http://example.org/mimic/ontology#>
+PREFIX time: <http://www.w3.org/2006/time#>
+
+SELECT ?hadm_id ?stay_id ?intime ?outtime
+WHERE {
+  ?admission ex:hasICUStay ?stay .
+  ?stay      time:hasTime ?interval .
+  ?interval  time:hasBeginning ?begin .
+  ?interval  time:hasEnd ?end .
+  ?begin     time:inXSDDateTime ?intime .
+  ?end       time:inXSDDateTime ?outtime .
+
+  BIND(STRAFTER(STR(?admission), "/admission/") AS ?hadm_id)
+  BIND(STRAFTER(STR(?stay),      "/icustay/")   AS ?stay_id)
+}

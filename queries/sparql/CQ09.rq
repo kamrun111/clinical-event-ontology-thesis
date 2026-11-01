@@ -1,0 +1,7 @@
+# CQ9: Which ICU patients died in the hospital?
+#
+# NOT EXPRESSIBLE with ontology v1. No query can be written.
+# Reason: v1 has no property for death in hospital (hospital_expire_flag or
+# deathtime). The graph has admissions and ICU stays, but nothing says
+# whether the patient died.
+# The result of this question is recorded in the evaluation (step 5).

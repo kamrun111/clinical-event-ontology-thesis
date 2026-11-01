@@ -1,0 +1,10 @@
+question,result,sql_rows,sparql_rows,seconds
+CQ01,match,275,275,0
+CQ02,match,140,140,0
+CQ03,match,252,252,4
+CQ04,match,154,154,0
+CQ05,match,424,424,11
+CQ06,match,140,140,163
+CQ07,match,128,128,73
+CQ08,no query,39091,,
+CQ09,no query,15,,

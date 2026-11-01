@@ -1,0 +1,26 @@
+ itemid             label fluid   category  events  with_number  different_units example_unit
+  50971         Potassium Blood  Chemistry    3022         3019                1        mEq/L
+  50983            Sodium Blood  Chemistry    3007         3007                1        mEq/L
+  50912        Creatinine Blood  Chemistry    3003         3003                1        mg/dL
+  50902          Chloride Blood  Chemistry    2981         2981                1        mEq/L
+  51006     Urea Nitrogen Blood  Chemistry    2974         2973                1        mg/dL
+  51221        Hematocrit Blood Hematology    2913         2908                1            %
+  50882       Bicarbonate Blood  Chemistry    2863         2863                1        mEq/L
+  50868         Anion Gap Blood  Chemistry    2860         2860                1        mEq/L
+  51265    Platelet Count Blood Hematology    2827         2820                1         K/uL
+  51222        Hemoglobin Blood Hematology    2787         2785                1         g/dL
+  51301 White Blood Cells Blood Hematology    2760         2759                1         K/uL
+  51249              MCHC Blood Hematology    2760         2748                2         g/dL
+  51250               MCV Blood Hematology    2760         2748                1           fL
+  51248               MCH Blood Hematology    2760         2748                1           pg
+  51279   Red Blood Cells Blood Hematology    2760         2748                1         m/uL
+  51277               RDW Blood Hematology    2760         2747                1            %
+  50931           Glucose Blood  Chemistry    2711         2711                1        mg/dL
+  50960         Magnesium Blood  Chemistry    2470         2470                1        mg/dL
+  50893    Calcium, Total Blood  Chemistry    2377         2377                1        mg/dL
+  50970         Phosphate Blood  Chemistry    2337         2337                1        mg/dL
+  52172            RDW-SD Blood Hematology    1555         1542                1           fL
+  51275               PTT Blood Hematology    1500         1483                1          sec
+  51237           INR(PT) Blood Hematology    1481         1464                0          NaN
+  51274                PT Blood Hematology    1481         1464                1          sec
+  51678                 L Blood  Chemistry    1300         1300                1            U

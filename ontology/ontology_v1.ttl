@@ -1,0 +1,157 @@
+# Ontology v1: Lightweight clinical event ontology for MIMIC-IV
+# Written on 2026-11-01 from docs/ontology_design.md.
+# Frozen with the Git tag v1-frozen. Do not edit after the tag.
+
+@prefix ex:   <http://example.org/mimic/ontology#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+
+
+# ---------------------------------------------------------------
+# The ontology itself
+# ---------------------------------------------------------------
+<http://example.org/mimic/ontology>
+    a owl:Ontology ;
+    rdfs:label "Lightweight clinical event ontology v1" ;
+    owl:versionInfo "1.0" ;
+    rdfs:comment "Eight classes and ten properties for admissions, ICU stays, lab events and medication events of MIMIC-IV. Aligned with PROV-O (provenance) and OWL-Time (intervals)." .
+
+
+# ---------------------------------------------------------------
+# Classes (8)
+# ---------------------------------------------------------------
+ex:Patient
+    a owl:Class ;
+    rdfs:label "Patient" ;
+    rdfs:comment "A person who was admitted to the hospital. Identified by subject_id." .
+
+ex:Admission
+    a owl:Class ;
+    rdfs:label "Admission" ;
+    rdfs:comment "One hospital stay of a patient. Identified by hadm_id. Its time is an OWL-Time interval from admission to discharge." ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty time:hasTime ;
+        owl:someValuesFrom time:Interval
+    ] .
+
+ex:ICUStay
+    a owl:Class ;
+    rdfs:label "ICU stay" ;
+    rdfs:comment "One stay on an intensive care unit during an admission. Identified by stay_id. Its time is an OWL-Time interval from intime to outtime." ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty time:hasTime ;
+        owl:someValuesFrom time:Interval
+    ] .
+
+ex:ClinicalEvent
+    a owl:Class ;
+    rdfs:label "Clinical event" ;
+    rdfs:comment "Anything recorded during care. Parent class of lab events and medication events. It has no direct instances." .
+
+ex:LabEvent
+    a owl:Class ;
+    rdfs:subClassOf ex:ClinicalEvent ;
+    owl:disjointWith ex:MedicationEvent ;
+    rdfs:label "Lab event" ;
+    rdfs:comment "One laboratory measurement. Comes from one row of labevents." .
+
+ex:MedicationEvent
+    a owl:Class ;
+    rdfs:subClassOf ex:ClinicalEvent ;
+    rdfs:label "Medication event" ;
+    rdfs:comment "One medication record. Comes from one row of emar. Not every record is a given dose; the property hasStatus tells which kind it is." .
+
+ex:EventType
+    a owl:Class ;
+    rdfs:label "Event type" ;
+    rdfs:comment "The kind of an event, for example a lab test (from d_labitems) or a medication name (free text)." .
+
+ex:SourceTable
+    a owl:Class ;
+    rdfs:label "Source table" ;
+    rdfs:comment "The MIMIC-IV table a record comes from, for example labevents or emar." .
+
+
+# ---------------------------------------------------------------
+# Properties between things (5)
+# ---------------------------------------------------------------
+ex:hasAdmission
+    a owl:ObjectProperty ;
+    rdfs:label "has admission" ;
+    rdfs:comment "Links a patient to one of their admissions." ;
+    rdfs:domain ex:Patient ;
+    rdfs:range ex:Admission .
+
+ex:hasICUStay
+    a owl:ObjectProperty ;
+    rdfs:label "has ICU stay" ;
+    rdfs:comment "Links an admission to one of its ICU stays." ;
+    rdfs:domain ex:Admission ;
+    rdfs:range ex:ICUStay .
+
+ex:hasEvent
+    a owl:ObjectProperty ;
+    rdfs:label "has event" ;
+    rdfs:comment "Links an admission to a clinical event recorded during it. Events without hadm_id are not linked." ;
+    rdfs:domain ex:Admission ;
+    rdfs:range ex:ClinicalEvent .
+
+ex:hasType
+    a owl:ObjectProperty ;
+    rdfs:label "has type" ;
+    rdfs:comment "Links an event to its kind, for example the lab test." ;
+    rdfs:domain ex:ClinicalEvent ;
+    rdfs:range ex:EventType .
+
+ex:originatesFrom
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:label "originates from" ;
+    rdfs:comment "Links an event to the source table it was derived from. Sub-property of prov:wasDerivedFrom." ;
+    rdfs:domain ex:ClinicalEvent ;
+    rdfs:range ex:SourceTable .
+
+
+# ---------------------------------------------------------------
+# Properties with a value (5)
+# ---------------------------------------------------------------
+ex:hasLOINCCode
+    a owl:DatatypeProperty ;
+    rdfs:label "has LOINC code" ;
+    rdfs:comment "The LOINC code of an event type. Set by hand for five lab items only (docs/lab_alignment.md)." ;
+    rdfs:domain ex:EventType ;
+    rdfs:range xsd:string .
+
+ex:hasTime
+    a owl:DatatypeProperty ;
+    rdfs:label "has time" ;
+    rdfs:comment "The time of an event (charttime). The data has no time zone, and the dates are shifted by the data provider." ;
+    rdfs:domain ex:ClinicalEvent ;
+    rdfs:range xsd:dateTime .
+
+ex:hasValue
+    a owl:DatatypeProperty ;
+    rdfs:label "has value" ;
+    rdfs:comment "The numeric result of a lab event (valuenum). Not set when the result has no number." ;
+    rdfs:domain ex:LabEvent ;
+    rdfs:range xsd:decimal .
+
+ex:hasUnit
+    a owl:DatatypeProperty ;
+    rdfs:label "has unit" ;
+    rdfs:comment "The unit of a lab result (valueuom). Not set when the unit is empty." ;
+    rdfs:domain ex:LabEvent ;
+    rdfs:range xsd:string .
+
+ex:hasStatus
+    a owl:DatatypeProperty ;
+    rdfs:label "has status" ;
+    rdfs:comment "The kind of a medication record: administered, delayed, not_given, other or unknown. Mapped from emar.event_txt (docs/emar_status_mapping.md)." ;
+    rdfs:domain ex:MedicationEvent ;
+    rdfs:range xsd:string .

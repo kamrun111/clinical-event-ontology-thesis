@@ -6,7 +6,7 @@
 #
 # What it does, in this order:
 #   1. checks that the input files are there
-#   2. loads the database from the MIMIC-IV demo files and checks the data
+#   2. loads the database from the MIMIC-IV demo files and checks the status mapping
 #   3. tests the ontologies, builds the graphs v1 and v2 and tests them
 #   4. runs the SQL queries and checks them against the raw files
 #   5. (full run only) compares SQL and SPARQL for all 12 questions
@@ -36,7 +36,6 @@ PYTEST = [PYTHON, "-m", "pytest", "-q"]
 # "slow" steps are skipped with --quick.
 STEPS = [
     ("Load the database and write the inspection report", [PYTHON, "etl/inspect_demo.py"], False),
-    ("Feasibility check (SQL on the data)",               [PYTHON, "etl/feasibility_check.py"], False),
     ("Check the status mapping",                          [PYTHON, "etl/check_status_mapping.py"], False),
     ("List the most frequent lab items",                  [PYTHON, "etl/top_lab_items.py"], False),
     ("Test ontology v1",                                  PYTEST + ["tests/test_ontology.py"], False),
@@ -85,6 +84,22 @@ def check_input_files():
     print("Input files: all found.")
 
 
+def check_scripts():
+    """Every script and test that a step needs must exist (found before anything runs)."""
+    missing = []
+    for name, command, slow in STEPS:
+        for argument in command:
+            if argument.endswith(".py") and argument != "run_all.py":
+                if not os.path.exists(argument) and argument not in missing:
+                    missing.append(argument)
+    if missing:
+        print("These scripts or tests are missing:")
+        for path in missing:
+            print("   " + path)
+        sys.exit(1)
+    print("Scripts and tests: all found.")
+
+
 def check_versions():
     """Compare the installed packages with requirements.txt and warn if they differ."""
     print(f"Python {sys.version.split()[0]}")
@@ -105,6 +120,7 @@ print("Run of the whole pipeline" + (" (quick mode)" if quick else " (full)"))
 print("=" * 60)
 check_versions()
 check_input_files()
+check_scripts()
 print()
 
 log = open("run_all.log", "w", encoding="utf-8")

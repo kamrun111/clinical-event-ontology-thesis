@@ -1,0 +1,13 @@
+question,set,level,status,representability,query_correctness,data_availability,data_note,evidence
+CQ1,development,L1,answered,yes,correct,yes,,cq_comparison_v2.csv: match; raw_check_v1.csv: match
+CQ2,development,L1,answered,yes,correct,yes,Only 128 of 275 admissions have an ICU stay; the others correctly give no row.,cq_comparison_v2.csv: match; raw_check_v1.csv: match
+CQ3,development,L2,answered,yes,correct,"yes, with gaps",26.4% of lab events have no hadm_id and cannot be counted for any admission.,cq_comparison_v2.csv: match; raw_check_v1.csv: match
+CQ4,development,L2,answered,yes,correct,"yes, with gaps",2.8% of medication records have no hadm_id and cannot be counted for any admission.,cq_comparison_v2.csv: match; raw_check_v1.csv: match
+CQ5,development,L2,answered,yes,correct,"yes, with gaps",11.6% of lab events have no number; they are counted but not averaged.,cq_comparison_v2.csv: match; raw_check_v1.csv: match
+CQ6,development,L3,answered,yes,correct,yes,Lab events are linked to ICU stays only through admission and time window.,cq_comparison_v2.csv: match; raw_check_v1.csv: match
+CQ7,development,L3,answered,yes,correct,yes,Status groups come from the manual mapping of event_txt.,cq_comparison_v2.csv: match; raw_check_v1.csv: match
+CQ8,development,L3,answered,yes,correct,"yes, with gaps","Answered with ontology v2 (C1, C2). 17.4% of lab events have no limits and are excluded. 39,091 events outside the range.",cq_comparison_v2.csv: match; raw_check_v1.csv: match
+CQ9,development,L3,answered,yes,correct,yes,Answered with ontology v2 (C3). 15 admissions.,cq_comparison_v2.csv: match; raw_check_v1.csv: match
+H1,held-out,L1,answered,yes,correct,yes,48 patients. Uses no property added in v2.,heldout_comparison_v2.csv: match; raw_check_heldout_v2.csv: match
+H2,held-out,L2,answered,yes,correct,yes,"252 admissions. Both timestamps are in the graph. SPARQL 1.1 cannot subtract timestamps, so the query uses an RDFLib extension and a conversion into minutes (limit of the query language and the tool, not of the ontology).",heldout_comparison_v2.csv: match; raw_check_heldout_v2.csv: match
+H3,held-out,L3,answered,yes,correct,yes,140 ICU stays. Delayed statuses come from the manual mapping of event_txt.,heldout_comparison_v2.csv: match; raw_check_heldout_v2.csv: match

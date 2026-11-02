@@ -11,11 +11,11 @@ questions (H1 to H3) test the extended ontology.
 
 ## Key results
 
-| | Ontology v1 | Ontology v2 |
-|---|---|---|
-| Development questions answered | 7 of 9 (77.8 %) | 9 of 9 |
-| SQL and SPARQL give the same result | 7 of 7 possible | 9 of 9 |
-| Held-out questions answered | not run | 3 of 3 |
+|                                     | Ontology v1     | Ontology v2 |
+| ----------------------------------- | --------------- | ----------- |
+| Development questions answered      | 7 of 9 (77.8 %) | 9 of 9      |
+| SQL and SPARQL give the same result | 7 of 7 possible | 9 of 9      |
+| Held-out questions answered         | not run         | 3 of 3      |
 
 - v2 adds three properties: hasReferenceRangeLower, hasReferenceRangeUpper
   (lab events) and hasHospitalExpiryStatus (admissions). 8 classes, 13 properties.
@@ -27,7 +27,7 @@ questions (H1 to H3) test the extended ontology.
 ## Requirements
 
 - Python 3.12 (tested with 3.12.10), Windows with PowerShell
-- Packages: duckdb 2.0.0, rdflib 7.6.0, pytest 9.2.0
+- Packages: duckdb 2.0.0, rdflib 7.6.0, pytest 9.2.0, numpy 2.5.4, pandas 3.1.0
   (`requirements.txt`; `requirements-lock.txt` lists all installed packages)
 
 ## Data (not part of this repository)
@@ -58,18 +58,18 @@ statuses and answers are identical on every run.
 
 ## Folder map
 
-| Folder or file | Content |
-|---|---|
-| `run_all.py` | runs the whole pipeline |
-| `etl/` | scripts: load the database, build the RDF graphs, run the queries, check against the raw files, write the evaluation tables |
-| `ontology/` | `ontology_v1.ttl` (tag `v1-frozen`), `ontology_v2.ttl` (tag `v2-frozen`) |
-| `queries/sql/` | SQL queries CQ01 to CQ09 and H1 to H3 (ground truth) |
-| `queries/sparql/` | SPARQL queries for ontology v1 |
-| `queries/sparql_v2/` | SPARQL queries for ontology v2 |
-| `tests/` | pytest tests for the ontologies, the graphs and the answers |
-| `results/` | comparison tables (SQL against SPARQL, SQL against raw files), evaluation tables |
-| `docs/` | questions, decisions, protocol, gap analysis, change log, ETL rules and reports, final evaluation |
-| `data/`, `database/`, `rdf_graphs/` | created locally, not committed |
+| Folder or file                      | Content                                                                                                                     |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `run_all.py`                        | runs the whole pipeline                                                                                                     |
+| `etl/`                              | scripts: load the database, build the RDF graphs, run the queries, check against the raw files, write the evaluation tables |
+| `ontology/`                         | `ontology_v1.ttl` (tag `v1-frozen`), `ontology_v2.ttl` (tag `v2-frozen`)                                                    |
+| `queries/sql/`                      | SQL queries CQ01 to CQ09 and H1 to H3 (ground truth)                                                                        |
+| `queries/sparql/`                   | SPARQL queries for ontology v1                                                                                              |
+| `queries/sparql_v2/`                | SPARQL queries for ontology v2                                                                                              |
+| `tests/`                            | pytest tests for the ontologies, the graphs and the answers                                                                 |
+| `results/`                          | comparison tables (SQL against SPARQL, SQL against raw files), evaluation tables                                            |
+| `docs/`                             | questions, decisions, protocol, gap analysis, change log, ETL rules and reports, final evaluation                           |
+| `data/`, `database/`, `rdf_graphs/` | created locally, not committed                                                                                              |
 
 Start reading with `docs/final_evaluation.md`. The decisions behind the queries
 are in `docs/query_decisions.md` and `docs/heldout_decisions.md`, the reasons

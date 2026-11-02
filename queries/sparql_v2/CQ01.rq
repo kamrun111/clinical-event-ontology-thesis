@@ -1,0 +1,18 @@
+# CQ1: For each patient, list the admissions with their admission time.
+# Reads the decisions in docs/query_decisions.md.
+# Output: subject_id, hadm_id, admittime
+# The ids are only in the URIs (no id property in ontology v1), so they are cut out of the URI.
+
+PREFIX ex:   <http://example.org/mimic/ontology#>
+PREFIX time: <http://www.w3.org/2006/time#>
+
+SELECT ?subject_id ?hadm_id ?admittime
+WHERE {
+  ?patient   ex:hasAdmission ?admission .
+  ?admission time:hasTime ?interval .
+  ?interval  time:hasBeginning ?begin .
+  ?begin     time:inXSDDateTime ?admittime .
+
+  BIND(STRAFTER(STR(?patient),   "/patient/")   AS ?subject_id)
+  BIND(STRAFTER(STR(?admission), "/admission/") AS ?hadm_id)
+}

@@ -1,0 +1,22 @@
+# CQ8: Which laboratory events had a numeric value outside the reference range
+# of the test, and what was the unit?
+# Ontology v2 (C1, C2): the limits are on the lab event.
+# Only events with a number and both limits can be judged. Outside = below the
+# lower limit or above the upper limit.
+# The unit is optional: an event without unit is still listed (empty unit).
+# Output: labevent_id, value, unit, lower, upper
+
+PREFIX ex: <http://example.org/mimic/ontology#>
+
+SELECT ?labevent_id ?value ?unit ?lower ?upper
+WHERE {
+  ?event a ex:LabEvent .
+  ?event ex:hasValue ?value .
+  ?event ex:hasReferenceRangeLower ?lower .
+  ?event ex:hasReferenceRangeUpper ?upper .
+  OPTIONAL { ?event ex:hasUnit ?unit . }
+
+  FILTER (?value < ?lower || ?value > ?upper)
+
+  BIND(STRAFTER(STR(?event), "/labevent/") AS ?labevent_id)
+}

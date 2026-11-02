@@ -1,0 +1,16 @@
+# CQ4: In which admissions was a medication recorded as "not given",
+# and how many such records does each have?
+# "Not given" = status group not_given (docs/emar_status_mapping.md).
+# Output: hadm_id, not_given_records
+
+PREFIX ex: <http://example.org/mimic/ontology#>
+
+SELECT ?hadm_id (COUNT(?event) AS ?not_given_records)
+WHERE {
+  ?admission ex:hasEvent ?event .
+  ?event a ex:MedicationEvent .
+  ?event ex:hasStatus "not_given" .
+
+  BIND(STRAFTER(STR(?admission), "/admission/") AS ?hadm_id)
+}
+GROUP BY ?hadm_id

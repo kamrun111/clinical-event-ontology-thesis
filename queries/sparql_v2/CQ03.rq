@@ -1,0 +1,14 @@
+# CQ3: How many lab events were recorded in each admission?
+# Admissions without any lab event are not listed.
+# Output: hadm_id, lab_events
+
+PREFIX ex: <http://example.org/mimic/ontology#>
+
+SELECT ?hadm_id (COUNT(?event) AS ?lab_events)
+WHERE {
+  ?admission ex:hasEvent ?event .
+  ?event a ex:LabEvent .
+
+  BIND(STRAFTER(STR(?admission), "/admission/") AS ?hadm_id)
+}
+GROUP BY ?hadm_id

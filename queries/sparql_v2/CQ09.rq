@@ -1,0 +1,16 @@
+# CQ9: Which admissions ended with the death of the patient in the hospital and
+# also had an ICU stay?
+# Ontology v2 (C3): ex:hasHospitalExpiryStatus is true for these admissions.
+# Output: hadm_id, subject_id
+
+PREFIX ex: <http://example.org/mimic/ontology#>
+
+SELECT DISTINCT ?hadm_id ?subject_id
+WHERE {
+  ?patient   ex:hasAdmission ?admission .
+  ?admission ex:hasHospitalExpiryStatus true .
+  ?admission ex:hasICUStay ?stay .
+
+  BIND(STRAFTER(STR(?patient),   "/patient/")   AS ?subject_id)
+  BIND(STRAFTER(STR(?admission), "/admission/") AS ?hadm_id)
+}

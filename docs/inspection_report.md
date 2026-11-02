@@ -125,21 +125,21 @@ column_name column_type       min        max  null_percentage
                             Not Stopped         16
          Administered in Other Location         15
               Flushed in Other Location         10
-         Removed Existing / Applied New          7
                            Not Assessed          7
-              Started in Other Location          6
+         Removed Existing / Applied New          7
                       Delayed Confirmed          6
+              Started in Other Location          6
+                        Delayed Flushed          5
                         Delayed Started          5
                             Not Removed          5
-                        Delayed Flushed          5
 Stopped - Unscheduled in Other Location          4
        Infusion Reconciliation Not Done          3
-                       Delayed Assessed          1
-                                   Read          1
-            Confirmed in Other Location          1
               Applied in Other Location          1
+            Confirmed in Other Location          1
+                       Delayed Assessed          1
                         Delayed Stopped          1
                             Rate Change          1
+                                   Read          1
 
 ## Lab events without an admission
 

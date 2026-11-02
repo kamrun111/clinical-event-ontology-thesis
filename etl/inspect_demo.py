@@ -109,7 +109,7 @@ add_table("""
     SELECT event_txt, COUNT(*) AS how_often
     FROM emar
     GROUP BY event_txt
-    ORDER BY how_often DESC
+     ORDER BY how_often DESC, event_txt
 """)
 
 

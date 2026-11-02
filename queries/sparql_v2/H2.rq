@@ -1,0 +1,56 @@
+# H2: For each admission, how much time passed between the admission time and the
+# first laboratory event of that admission?
+# First lab event = the lab event with the earliest time. The difference is given
+# in minutes (not rounded); a negative value is kept (docs/heldout_decisions.md).
+# Output: hadm_id, minutes_to_first_lab
+#
+# Note on the calculation: SPARQL 1.1 has no subtraction of two timestamps.
+# RDFLib allows "?later - ?earlier" as an extension and returns a duration written
+# like P2DT2H30M, PT5M30S or -PT5M30S. The steps below read this text and turn it
+# into minutes. This part is a workaround of the query language and the tool; it
+# is not a property of the ontology.
+
+PREFIX ex:   <http://example.org/mimic/ontology#>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?hadm_id ?minutes_to_first_lab
+WHERE {
+  # step 1: the earliest lab event time of each admission
+  {
+    SELECT ?admission (MIN(?event_time) AS ?first_time)
+    WHERE {
+      ?admission ex:hasEvent ?event .
+      ?event a ex:LabEvent .
+      ?event ex:hasTime ?event_time .
+    }
+    GROUP BY ?admission
+  }
+
+  # step 2: the admission time
+  ?admission time:hasTime ?interval .
+  ?interval  time:hasBeginning ?begin .
+  ?begin     time:inXSDDateTime ?admit_time .
+
+  # step 3: the difference as a duration text, e.g. "-P2DT2H30M"
+  BIND(?first_time - ?admit_time AS ?difference)
+  BIND(STR(?difference) AS ?text)
+  BIND(STRSTARTS(?text, "-") AS ?negative)
+  BIND(IF(?negative, SUBSTR(?text, 3), SUBSTR(?text, 2)) AS ?rest)
+
+  # step 4: cut the text into days, hours, minutes, seconds
+  BIND(IF(CONTAINS(?rest, "T"), STRBEFORE(?rest, "T"), ?rest) AS ?date_part)
+  BIND(IF(CONTAINS(?rest, "T"), STRAFTER(?rest, "T"), "") AS ?time_part)
+  BIND(IF(?date_part = "", 0, xsd:decimal(STRBEFORE(?date_part, "D"))) AS ?days)
+  BIND(IF(CONTAINS(?time_part, "H"), xsd:decimal(STRBEFORE(?time_part, "H")), 0) AS ?hours)
+  BIND(IF(CONTAINS(?time_part, "H"), STRAFTER(?time_part, "H"), ?time_part) AS ?after_hours)
+  BIND(IF(CONTAINS(?after_hours, "M"), xsd:decimal(STRBEFORE(?after_hours, "M")), 0) AS ?minutes)
+  BIND(IF(CONTAINS(?after_hours, "M"), STRAFTER(?after_hours, "M"), ?after_hours) AS ?after_minutes)
+  BIND(IF(CONTAINS(?after_minutes, "S"), xsd:decimal(STRBEFORE(?after_minutes, "S")), 0) AS ?seconds)
+
+  # step 5: total minutes, with the sign
+  BIND(?days * 1440 + ?hours * 60 + ?minutes + ?seconds / 60 AS ?absolute_minutes)
+  BIND(IF(?negative, 0 - ?absolute_minutes, ?absolute_minutes) AS ?minutes_to_first_lab)
+
+  BIND(STRAFTER(STR(?admission), "/admission/") AS ?hadm_id)
+}

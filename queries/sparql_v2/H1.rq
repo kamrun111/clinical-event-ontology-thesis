@@ -1,0 +1,14 @@
+# H1: Which patients have more than one admission?
+# The number is the number of admissions of the patient (docs/heldout_decisions.md).
+# Output: subject_id, admissions
+
+PREFIX ex: <http://example.org/mimic/ontology#>
+
+SELECT ?subject_id (COUNT(?admission) AS ?admissions)
+WHERE {
+  ?patient ex:hasAdmission ?admission .
+
+  BIND(STRAFTER(STR(?patient), "/patient/") AS ?subject_id)
+}
+GROUP BY ?subject_id
+HAVING (COUNT(?admission) > 1)

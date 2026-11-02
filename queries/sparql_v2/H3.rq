@@ -1,0 +1,29 @@
+# H3: For each ICU stay, how many medication records with a delayed status were
+# recorded during the stay (between its start and end time, same admission)?
+# "Delayed" = status group delayed. "During" includes both ends (as in CQ6).
+# Stays without such records are listed with 0.
+# Output: stay_id, delayed_records
+
+PREFIX ex:   <http://example.org/mimic/ontology#>
+PREFIX time: <http://www.w3.org/2006/time#>
+
+SELECT ?stay_id (COUNT(?event) AS ?delayed_records)
+WHERE {
+  ?admission ex:hasICUStay ?stay .
+  ?stay      time:hasTime ?interval .
+  ?interval  time:hasBeginning ?begin .
+  ?interval  time:hasEnd ?end .
+  ?begin     time:inXSDDateTime ?start_time .
+  ?end       time:inXSDDateTime ?end_time .
+
+  OPTIONAL {
+    ?admission ex:hasEvent ?event .
+    ?event a ex:MedicationEvent .
+    ?event ex:hasStatus "delayed" .
+    ?event ex:hasTime ?event_time .
+    FILTER (?event_time >= ?start_time && ?event_time <= ?end_time)
+  }
+
+  BIND(STRAFTER(STR(?stay), "/icustay/") AS ?stay_id)
+}
+GROUP BY ?stay_id

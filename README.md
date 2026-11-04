@@ -38,6 +38,8 @@ licence there. Put the `.csv.gz` files of the folders `hosp` and `icu` in
 `data/raw/demo/` (the file names must stay as they are; `run_all.py` lists the
 files it needs and says which one is missing).
 
+Version used: MIMIC-IV Clinical Database Demo 2.2 (ODbL v1.0), downloaded 2026-10-31.
+
 ## How to run
 
 ```
@@ -81,6 +83,9 @@ for the ontology change are in `docs/gap_analysis.md` and
 - The data are the MIMIC-IV demo: 100 patients, 275 admissions. Other data may
   show other gaps.
 - Nine development questions and three held-out questions are a small sample.
+- A sample of 500 patients of the full MIMIC-IV v3.1 data was also tested, with
+  the same result (needs credentialed PhysioNet access, so it is not part of this
+  repository; described in the thesis chapter on ontology v2).
 - The queries, the checks and the analysis were prepared by one author. The
   review of the held-out questions by another person is recorded in
   `docs/heldout_questions.md`.

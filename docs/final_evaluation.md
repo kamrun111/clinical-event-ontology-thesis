@@ -1,6 +1,6 @@
 # Final evaluation
 
-Generated on 2026-11-02 by etl/make_final_table.py from the result files of
+Generated on 2026-11-04 by etl/make_final_table.py from the result files of
 steps 5 and 8. All numbers are read from those files or calculated from the
 MIMIC-IV demo database. Nothing is typed by hand.
 
@@ -68,5 +68,5 @@ Changes from v1 to v2 (docs/ontology_changelog.md), all caused by failed develop
 - Three questions are a small sample. The result does not show that the ontology answers
   clinical questions in general.
 - The queries, the checks and the ratings were prepared by the same author with the help of
-  Claude. Review of the held-out questions by another person: see docs/heldout_decisions.md.
+  Claude. Review of the held-out questions by another person: none (see docs/heldout_decisions.md).
 - All numbers come from the MIMIC-IV demo (100 patients). The full data may differ.

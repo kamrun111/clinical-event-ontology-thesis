@@ -87,8 +87,8 @@ for the ontology change are in `docs/gap_analysis.md` and
   the same result (needs credentialed PhysioNet access, so it is not part of this
   repository; described in the thesis chapter on ontology v2).
 - The queries, the checks and the analysis were prepared by one author. The
-  review of the held-out questions by another person is recorded in
-  `docs/heldout_questions.md`.
+  held-out questions were written by the author and were not reviewed by
+  another person.
 - RDFLib cannot subtract two timestamps in SPARQL 1.1. H2 uses an RDFLib
   extension, which is a property of the tool and not of the ontology.
 - Lab events and medication records without an admission number are not linked

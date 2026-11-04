@@ -5,7 +5,7 @@ NOT used to design ontology v1 and NOT run until step 8. Their wording must not
 be changed after any result is seen. If possible, at least two are reviewed or
 rewritten by another person before step 8 (record who and when below).
 
-Reviewer and date:
+Reviewer and date: none. The questions were written by the author and were not reviewed by another person.
 
 ## H1 (level 1)
 

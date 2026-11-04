@@ -143,9 +143,13 @@ because of them.
 
 ## 7. Limits of this analysis
 
-- The queries, the checks and this analysis were prepared by the same author, and
-  the decisions were reviewed by the thesis author. A second reader should check
-  docs/query_decisions.md and this document.
+- The queries, the checks and this analysis were prepared by one author. No other
+  person has checked them (see also docs/query_decisions.md).
 - The analysis covers nine development questions. Other questions may show other
   gaps. The held-out questions are the first test of this.
 - The numbers come from the MIMIC-IV demo (100 patients). The full data may differ.
+
+Correction on 2026-11-04: the first limit in section 7 said that the decisions were
+reviewed by the thesis author and that a second reader should check them. It now
+says plainly that no other person has checked the queries and the analysis. The
+results of this document did not change.

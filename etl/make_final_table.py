@@ -200,7 +200,7 @@ lines.append("  questions it was not designed for, not an effect of the three ch
 lines.append("- Three questions are a small sample. The result does not show that the ontology answers")
 lines.append("  clinical questions in general.")
 lines.append("- The queries, the checks and the ratings were prepared by the same author with the help of")
-lines.append("  Claude. Review of the held-out questions by another person: see docs/heldout_decisions.md.")
+lines.append("  Claude. Review of the held-out questions by another person: none (see docs/heldout_decisions.md).")
 lines.append("- All numbers come from the MIMIC-IV demo (100 patients). The full data may differ.")
 
 text = "\n".join(lines) + "\n"

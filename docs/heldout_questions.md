@@ -12,7 +12,7 @@ Reviewer and date:
 - Question: Which patients have more than one admission?
 - Tables: admissions
 - Expected answer: one row per patient (subject_id, number of admissions).
-- First run: (fill in at step 8)
+- First run: 2026-11-02 (step 8D), ontology v2, MIMIC-IV demo 2.2. SQL and SPARQL give the same result: 48 rows (patients). Answered.
 
 ## H2 (level 2)
 
@@ -23,7 +23,7 @@ Reviewer and date:
   difference in minutes).
 - Data notes: lab events without hadm_id are not used. A negative difference is
   reported, not corrected.
-- First run: (fill in at step 8)
+- First run: 2026-11-02 (step 8D), ontology v2, MIMIC-IV demo 2.2. SQL and SPARQL give the same result: 252 rows (admissions). Answered.
 
 ## H3 (level 3)
 
@@ -32,4 +32,4 @@ Reviewer and date:
 - Tables: icustays, emar
 - Expected answer: one row per ICU stay (stay_id, count).
 - Data notes: which statuses count as delayed is fixed in the status mapping.
-- First run: (fill in at step 8)
+- First run: 2026-11-02 (step 8D), ontology v2, MIMIC-IV demo 2.2. SQL and SPARQL give the same result: 140 rows (ICU stays). Answered.

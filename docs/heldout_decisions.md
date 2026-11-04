@@ -8,9 +8,9 @@ SPARQL queries (queries/sparql_v2/H1.rq to H3.rq) must both follow it.
 
 ## Status of the review
 
-Review of the held-out questions by another person: to be filled in by the author
-before submission. (docs/heldout_questions.md has a field for reviewer and date.)
-Nothing is claimed here either way.
+Review of the held-out questions by another person: none. The questions were
+written by the author and were not reviewed by another person (see
+docs/heldout_questions.md, field "Reviewer and date").
 
 ## Rules for this step
 
@@ -49,3 +49,8 @@ Nothing is claimed here either way.
 2. SPARQL queries, written without looking at the SQL results (part 2).
 3. Comparison, status and rating of each question (part 3). The field "First run"
    in docs/heldout_questions.md is filled in at the end.
+
+Correction on 2026-11-04: the section "Status of the review" said that the review
+was "to be filled in by the author before submission". It now states the final
+fact: no other person reviewed the questions. The rules and the decisions did not
+change.

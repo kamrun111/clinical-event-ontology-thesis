@@ -65,7 +65,7 @@ statuses and answers are identical on every run.
 | `run_all.py`                        | runs the whole pipeline                                                                                                     |
 | `etl/`                              | scripts: load the database, build the RDF graphs, run the queries, check against the raw files, write the evaluation tables |
 | `ontology/`                         | `ontology_v1.ttl` (tag `v1-frozen`), `ontology_v2.ttl` (tag `v2-frozen`)                                                    |
-| `queries/sql/`                      | SQL queries CQ01 to CQ09 and H1 to H3 (ground truth)                                                                        |
+| `queries/sql/`                      | SQL queries CQ01 to CQ09 and H1 to H3 (their answers are the SQL reference results)                                         |
 | `queries/sparql/`                   | SPARQL queries for ontology v1                                                                                              |
 | `queries/sparql_v2/`                | SPARQL queries for ontology v2                                                                                              |
 | `tests/`                            | pytest tests for the ontologies, the graphs and the answers                                                                 |
@@ -83,14 +83,21 @@ for the ontology change are in `docs/gap_analysis.md` and
 - The data are the MIMIC-IV demo: 100 patients, 275 admissions. Other data may
   show other gaps.
 - Nine development questions and three held-out questions are a small sample.
-- A sample of 500 patients of the full MIMIC-IV v3.1 data was also tested, with
-  the same result (needs credentialed PhysioNet access, so it is not part of this
-  repository; described in the thesis chapter on ontology v2).
+- Two samples of the full MIMIC-IV v3.1 data (100 and 500 patients) were also
+  tested, without changing the ontologies, the queries or the tests. All 20
+  steps passed, and the results are the same as on the demo: on v1, CQ1 to CQ7
+  match and CQ8 and CQ9 cannot be written; on v2, all nine development and three
+  held-out questions match. This does not show that no other gap exists in the
+  full data. A check of the whole medication file (`emar`, 42,808,593 records)
+  found 29 status texts that are not in the status mapping (30,750 records,
+  0.07 %). The full data need credentialed PhysioNet access, so this test is not
+  part of this repository; it is described in the thesis.
 - The queries, the checks and the analysis were prepared by one author. The
   held-out questions were written by the author and were not reviewed by
   another person.
-- RDFLib cannot subtract two timestamps in SPARQL 1.1. H2 uses an RDFLib
-  extension, which is a property of the tool and not of the ontology.
+- SPARQL 1.1 has no standard way to subtract two timestamps. H2 therefore uses
+  an extension of RDFLib (`?later - ?earlier`). This is a limit of the query
+  language and the tool, not of the ontology.
 - Lab events and medication records without an admission number are not linked
   to any admission and are not counted (source-data limitation).
 - Run times differ from run to run and from machine to machine.

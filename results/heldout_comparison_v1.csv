@@ -1,0 +1,4 @@
+question,result,sql_rows,sparql_rows,seconds
+H1,match,48,48,0
+H2,match,252,252,4
+H3,match,140,140,1

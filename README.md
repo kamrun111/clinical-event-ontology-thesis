@@ -17,6 +17,10 @@ questions (H1 to H3) test the extended ontology.
 | SQL and SPARQL give the same result | 7 of 7 possible | 9 of 9      |
 | Held-out questions answered         | not run         | 3 of 3      |
 
+- In the evaluation, the held-out questions were run only on v2. In the thesis
+  revision, the unchanged queries were also run on v1, after both versions were
+  frozen (`pytest tests\test_heldout_v1.py` after `run_all.py`): 3 of 3, with
+  the same answers as on v2 (`results/heldout_comparison_v1.csv`).
 - v2 adds three properties: hasReferenceRangeLower, hasReferenceRangeUpper
   (lab events) and hasHospitalExpiryStatus (admissions). 8 classes, 13 properties.
 - Every answer is checked three ways: SQL, SPARQL, and a plain Python
